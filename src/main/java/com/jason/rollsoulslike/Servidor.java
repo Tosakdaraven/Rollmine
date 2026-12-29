@@ -119,7 +119,7 @@ public class Servidor {
         p.setYHeadRot(yaw);
         p.stopUsingItem();
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(),
-                SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.5f, 0.8f);
+                SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.5f, 0.8f);
         Rede.avisarRoll(p, e.tipo, yaw, e.rollDuracao);
         sincronizar(p, e, true);
     }
