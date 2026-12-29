@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'com.jason.rollsoulslike'
-version = '1.0.2'
+version = '1.0.3'
 base { archivesName = 'rollsoulslike-1.20.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
