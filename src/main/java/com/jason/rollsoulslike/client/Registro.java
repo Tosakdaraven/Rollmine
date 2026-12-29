@@ -17,12 +17,17 @@ import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = RollSoulslikeMod.ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class Registro {
-    static final KeyMapping ROLAR = new KeyMapping("key.rollsoulslike.rolar",
+    static final KeyMapping HABILIDADE = new KeyMapping("key.rollsoulslike.habilidade",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.rollsoulslike");
+    static final KeyMapping SKILL_TREE = new KeyMapping("key.rollsoulslike.skilltree",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.rollsoulslike");
     static final ResourceLocation CAMADA = new ResourceLocation(RollSoulslikeMod.ID, "roll");
 
     @SubscribeEvent
-    public static void teclas(RegisterKeyMappingsEvent e) { e.register(ROLAR); }
+    public static void teclas(RegisterKeyMappingsEvent e) {
+        e.register(HABILIDADE);
+        e.register(SKILL_TREE);
+    }
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent e) {

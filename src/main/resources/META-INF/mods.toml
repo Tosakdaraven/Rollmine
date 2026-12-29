@@ -3,10 +3,10 @@ loaderVersion="[47,)"
 license="All Rights Reserved"
 [[mods]]
 modId="rollsoulslike"
-version="1.0.3"
+version="1.1.0"
 displayName="Roll Soulslike"
 authors="Jason"
-description="Rolamento estilo soulslike com estamina, i-frames e peso de armadura. Alt para rolar."
+description="Habilidades soulslike com skill tree: Rolar (nivel 5) e Dash (nivel 10), estamina e peso de armadura. Alt usa a habilidade, O abre a skill tree."
 [[dependencies.rollsoulslike]]
 modId="forge"
 mandatory=true

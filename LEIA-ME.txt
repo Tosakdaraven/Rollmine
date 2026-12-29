@@ -1,20 +1,34 @@
-Roll Soulslike v1.0.0 - Minecraft 1.20.1 Forge
+Roll Soulslike v1.1.0 - Minecraft 1.20.1 Forge
 Dependencia: Player Animator 1.0.2-rc1 na pasta mods (junto com este mod).
 
-Como jogar:
-- Alt (tecla alteravel nos controles, categoria "Roll Soulslike") rola no chao.
-- Rola para a direcao que voce esta andando; parado, rola para frente.
-- Se rolar ANTES de o ataque inimigo comecar, voce nao toma dano durante o roll.
-- Se o inimigo JA estava atacando (golpe em andamento ou projetil ja voando)
-  quando voce rolou, o dano entra mesmo assim.
-- Barrinha verde fina de estamina acima dos icones de armadura.
-  Estamina so gasta rolando (correr e pular nao gastam) e regenera sozinha.
-- Peso da armadura conta: couro/sem armadura = roll leve e barato;
-  ferro/malha/ouro = roll medio; diamante/netherite = fat roll, mais lento,
-  mais curto, custa mais estamina e a barra maxima fica menor.
-- Sem estamina suficiente nao rola (a barrinha pisca vermelho).
-- Rolando nao da para atacar; so rola no chao.
+Skill tree (tecla O, alteravel nos controles):
+- Cartas empilhadas com descricao ao lado e scroll para ver mais habilidades.
+- Rolar desbloqueia no NIVEL 5 de XP; Dash desbloqueia no NIVEL 10 de XP.
+- Voce escolhe UMA habilidade ativa clicando na carta e pode trocar quando
+  quiser apertando O. Alt (alteravel) usa a habilidade selecionada.
+- Antes de desbloquear, Alt nao faz nada (aviso na tela).
+- Desbloqueios e escolha ficam salvos no jogador (sobrevivem a morte).
+
+Rolar:
+- Direcao pelo WASD (W frente, S tras, A esquerda, D direita, diagonais).
+- Durante a rolagem, apertar outra direcao muda a direcao do roll.
+- Camera livre: pode olhar para os lados normalmente enquanto rola.
+- Se rolar ANTES de o ataque inimigo comecar, nao toma dano no roll;
+  se o inimigo JA estava atacando, o dano entra mesmo assim.
+- So rola no chao.
+
+Dash:
+- Avanco rapido de 5 blocos causando 5 de dano em quem estiver no caminho.
+- Para na parede (nao atravessa blocos). Pode usar no ar.
+
+Estamina:
+- Barrinha fina VERMELHA acima dos icones de armadura.
+- So gasta nas habilidades (correr e pular nao gastam) e regenera sozinha.
+- Peso da armadura conta: couro/sem armadura = leve e barato; ferro/malha/
+  ouro = medio; diamante/netherite = fat roll, mais lento e mais caro,
+  barra maxima menor. Sem estamina nao usa a habilidade (a barra pisca).
 
 Upload no GitHub: jogue o CONTEUDO do zip na raiz do repositorio
 (sem pasta por cima) e crie .github/workflows/build.yml com o conteudo
-de WORKFLOW-build.yml.txt. Jar esperado: rollsoulslike-1.20.1-1.0.0.jar
+de WORKFLOW-build.yml.txt. Jar esperado: rollsoulslike-1.20.1-1.1.0.jar
+Apague o jar antigo (1.0.3) da pasta mods antes de testar.

@@ -17,4 +17,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rollsoulslike-jar
-          path: build/libs/rollsoulslike-1.20.1-1.0.3.jar
+          path: build/libs/rollsoulslike-1.20.1-1.1.0.jar
