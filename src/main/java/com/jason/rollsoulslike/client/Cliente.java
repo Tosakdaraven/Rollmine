@@ -27,7 +27,7 @@ public class Cliente {
 
     // Espelho da skill tree (servidor manda).
     static int selecionada = 0; // 0 nenhuma, 1 rolar, 2 dash
-    static boolean rolarDesbloqueado = false, dashDesbloqueado = false;
+    static boolean rolarDesbloqueado = false, dashDesbloqueado = false, lancarDesbloqueado = false;
     static int nivel = 0;
 
     private static int acaoLocalTick = -1, acaoLocalDuracao = 0, acaoLocalTipo = 0;
@@ -43,10 +43,11 @@ public class Cliente {
         custo = custoHabilidade;
     }
 
-    public static void estadoHabilidades(int sel, boolean rolar, boolean dash, int nivelXp) {
+    public static void estadoHabilidades(int sel, boolean rolar, boolean dash, boolean lancar, int nivelXp) {
         selecionada = sel;
         rolarDesbloqueado = rolar;
         dashDesbloqueado = dash;
+        lancarDesbloqueado = lancar;
         nivel = nivelXp;
     }
 

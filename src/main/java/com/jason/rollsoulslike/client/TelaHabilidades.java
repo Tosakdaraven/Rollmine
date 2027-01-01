@@ -33,7 +33,13 @@ public class TelaHabilidades extends Screen {
                             + "5 de dano em quem estiver no caminho e empurrando. Para na parede, sem "
                             + "atravessar. Gasta estamina; armadura pesada aumenta o custo. "
                             + "Desbloqueia no nivel 10 de XP.",
-                    10, new ItemStack(Items.FEATHER))
+                    10, new ItemStack(Items.FEATHER)),
+            new Carta(3, "Lançar Arma",
+                    "Aperte Alt para lançar sua espada ou machado na direção que está olhando, "
+                            + "causando o mesmo dano da arma. Ela crava no chão onde cair. "
+                            + "Aperte Alt de novo e ela volta voando para a sua mão, igual ao "
+                            + "Mjolnir do Thor. Desbloqueia no nível 20 de XP.",
+                    20, new ItemStack(Items.IRON_SWORD))
     );
 
     private static final int LARGURA_CARTA = 340;
@@ -65,7 +71,8 @@ public class TelaHabilidades extends Screen {
     }
 
     private boolean desbloqueada(Carta c) {
-        return c.id() == 1 ? Cliente.rolarDesbloqueado : Cliente.dashDesbloqueado;
+        return c.id() == 1 ? Cliente.rolarDesbloqueado
+                : c.id() == 2 ? Cliente.dashDesbloqueado : Cliente.lancarDesbloqueado;
     }
 
     @Override

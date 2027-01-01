@@ -14,7 +14,7 @@ import java.util.Optional;
 
 public class Rede {
     private static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(RollSoulslikeMod.ID, "rede"), () -> "2", "2"::equals, "2"::equals);
+            new ResourceLocation(RollSoulslikeMod.ID, "rede"), () -> "3", "3"::equals, "3"::equals);
 
     /** Cliente -> servidor: usar a habilidade selecionada, com a direcao (yaw em graus). */
     public record PedidoHabilidade(float yaw) {}
@@ -30,7 +30,7 @@ public class Rede {
     /** Cliente -> servidor: selecionar habilidade na skill tree (1 rolar, 2 dash). */
     public record EscolherHabilidade(int habilidade) {}
     /** Servidor -> dono: estado da skill tree para a tela/HUD. */
-    public record EstadoHabilidades(int selecionada, boolean rolar, boolean dash, int nivel) {}
+    public record EstadoHabilidades(int selecionada, boolean rolar, boolean dash, boolean lancar, int nivel) {}
 
     static void registrar() {
         CANAL.registerMessage(0, PedidoHabilidade.class,
@@ -94,11 +94,11 @@ public class Rede {
                 }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
         CANAL.registerMessage(6, EstadoHabilidades.class,
-                (m, b) -> { b.writeByte(m.selecionada()); b.writeBoolean(m.rolar()); b.writeBoolean(m.dash()); b.writeVarInt(m.nivel()); },
-                b -> new EstadoHabilidades(b.readByte(), b.readBoolean(), b.readBoolean(), b.readVarInt()),
+                (m, b) -> { b.writeByte(m.selecionada()); b.writeBoolean(m.rolar()); b.writeBoolean(m.dash()); b.writeBoolean(m.lancar()); b.writeVarInt(m.nivel()); },
+                b -> new EstadoHabilidades(b.readByte(), b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readVarInt()),
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                            () -> () -> Cliente.estadoHabilidades(m.selecionada(), m.rolar(), m.dash(), m.nivel())));
+                            () -> () -> Cliente.estadoHabilidades(m.selecionada(), m.rolar(), m.dash(), m.lancar(), m.nivel())));
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
@@ -123,8 +123,8 @@ public class Rede {
         CANAL.send(PacketDistributor.PLAYER.with(() -> p), new Estamina(atual, maxima, custo));
     }
 
-    static void sincronizarHabilidades(ServerPlayer p, int selecionada, boolean rolar, boolean dash, int nivel) {
+    static void sincronizarHabilidades(ServerPlayer p, int selecionada, boolean rolar, boolean dash, boolean lancar, int nivel) {
         CANAL.send(PacketDistributor.PLAYER.with(() -> p),
-                new EstadoHabilidades(selecionada, rolar, dash, nivel));
+                new EstadoHabilidades(selecionada, rolar, dash, lancar, nivel));
     }
 }

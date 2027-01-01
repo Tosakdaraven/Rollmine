@@ -8,6 +8,7 @@ import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -33,6 +34,12 @@ public class Registro {
     public static void setup(FMLClientSetupEvent e) {
         e.enqueueWork(() -> PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
                 CAMADA, 1500, p -> new ModifierLayer<IAnimation>()));
+    }
+
+    @SubscribeEvent
+    public static void renderizadores(EntityRenderersEvent.RegisterRenderers e) {
+        e.registerEntityRenderer(com.jason.rollsoulslike.RollSoulslikeMod.ARMA_LANCADA.get(),
+                RenderArma::new);
     }
 
     @SubscribeEvent

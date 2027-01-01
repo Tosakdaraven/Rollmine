@@ -46,8 +46,8 @@ import java.util.UUID;
  */
 public class Servidor {
 
-    public static final int HAB_NENHUMA = 0, HAB_ROLAR = 1, HAB_DASH = 2;
-    public static final int NIVEL_ROLAR = 5, NIVEL_DASH = 10;
+    public static final int HAB_NENHUMA = 0, HAB_ROLAR = 1, HAB_DASH = 2, HAB_LANCAR = 3;
+    public static final int NIVEL_ROLAR = 5, NIVEL_DASH = 10, NIVEL_LANCAR = 20;
     private static final int DURACAO_DASH = 8;          // ticks
     private static final double DISTANCIA_DASH = 5.0;   // blocos
     private static final float DANO_DASH = 5f;
@@ -139,12 +139,13 @@ public class Servidor {
         CompoundTag d = dados(p);
         if (habilidade == HAB_ROLAR) return d.getBoolean("rolar");
         if (habilidade == HAB_DASH) return d.getBoolean("dash");
+        if (habilidade == HAB_LANCAR) return d.getBoolean("lancar");
         return false;
     }
 
     static int selecionada(ServerPlayer p) {
         int sel = dados(p).getByte("selecionada");
-        return (sel == HAB_ROLAR || sel == HAB_DASH) && desbloqueada(p, sel) ? sel : HAB_NENHUMA;
+        return (sel == HAB_ROLAR || sel == HAB_DASH || sel == HAB_LANCAR) && desbloqueada(p, sel) ? sel : HAB_NENHUMA;
     }
 
     /** Confere nivel de XP e desbloqueia o que ja foi alcancado. */
@@ -162,6 +163,11 @@ public class Servidor {
             mudou = true;
             if (avisar) anunciar(p, "Nova habilidade desbloqueada: Dash! Aperte O para selecionar.");
         }
+        if (!d.getBoolean("lancar") && p.experienceLevel >= NIVEL_LANCAR) {
+            d.putBoolean("lancar", true);
+            mudou = true;
+            if (avisar) anunciar(p, "Nova habilidade desbloqueada: Lançar Arma! Aperte O para selecionar.");
+        }
         if (mudou) {
             p.level().playSound(null, p.getX(), p.getY(), p.getZ(),
                     SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.2f);
@@ -175,13 +181,13 @@ public class Servidor {
 
     static void sincronizarHabilidades(ServerPlayer p) {
         Rede.sincronizarHabilidades(p, selecionada(p),
-                desbloqueada(p, HAB_ROLAR), desbloqueada(p, HAB_DASH), p.experienceLevel);
+                desbloqueada(p, HAB_ROLAR), desbloqueada(p, HAB_DASH), desbloqueada(p, HAB_LANCAR), p.experienceLevel);
     }
 
     /** Cliente pediu para selecionar uma habilidade na skill tree. */
     public static void escolherHabilidade(ServerPlayer p, int habilidade) {
         conferirDesbloqueios(p, false);
-        if ((habilidade == HAB_ROLAR || habilidade == HAB_DASH) && desbloqueada(p, habilidade)) {
+        if ((habilidade == HAB_ROLAR || habilidade == HAB_DASH || habilidade == HAB_LANCAR) && desbloqueada(p, habilidade)) {
             dados(p).putByte("selecionada", (byte) habilidade);
             sincronizarHabilidades(p);
             sincronizar(p, estado(p), true);
@@ -202,7 +208,36 @@ public class Servidor {
             return;
         }
         if (hab == HAB_ROLAR) pedirRoll(p, yaw);
-        else pedirDash(p, yaw);
+        else if (hab == HAB_DASH) pedirDash(p, yaw);
+        else pedirLancar(p);
+    }
+
+    /** Alt com Lançar Arma: lança a espada/machado, ou chama de volta voando. */
+    private static void pedirLancar(ServerPlayer p) {
+        net.minecraft.server.level.ServerLevel mundo = p.serverLevel();
+        for (ArmaLancada arma : mundo.getEntitiesOfClass(ArmaLancada.class,
+                p.getBoundingBox().inflate(256))) {
+            if (arma.ehDoDono(p.getUUID())) {
+                arma.chamarDeVolta();
+                return;
+            }
+        }
+        net.minecraft.world.item.ItemStack mao = p.getMainHandItem();
+        boolean espadaOuMachado = mao.getItem() instanceof net.minecraft.world.item.SwordItem
+                || mao.getItem() instanceof net.minecraft.world.item.AxeItem;
+        if (!espadaOuMachado) {
+            anunciar(p, "Segure uma espada ou machado para lançar.");
+            return;
+        }
+        ArmaLancada arma = RollSoulslikeMod.ARMA_LANCADA.get().create(mundo);
+        if (arma == null) return;
+        arma.preparar(p, mao);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                net.minecraft.world.item.ItemStack.EMPTY);
+        mundo.addFreshEntity(arma);
+        mundo.playSound(null, p.getX(), p.getY(), p.getZ(),
+                net.minecraft.sounds.SoundEvents.TRIDENT_THROW,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.9f, 1.1f);
     }
 
     private static boolean preparar(ServerPlayer p, Estado e, float custo) {
