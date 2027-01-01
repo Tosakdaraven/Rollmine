@@ -8,13 +8,16 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-      - name: Build com Gradle
-        run: |
-          chmod +x gradlew
-          ./gradlew build --no-daemon
-      - name: Enviar o jar
-        uses: actions/upload-artifact@v4
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: rollsoulslike-jar
-          path: build/libs/rollsoulslike-1.20.1-1.1.0.jar
+          gradle-version: '8.8'
+      - name: Compilar
+        run: |
+          cd "$(dirname "$(find . -name build.gradle | head -n 1)")"
+          gradle build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-roll-soulslike
+          path: '**/build/libs/*.jar'
+          if-no-files-found: error
