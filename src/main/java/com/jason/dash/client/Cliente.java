@@ -80,24 +80,31 @@ public class Cliente {
     }
 
     private static net.minecraft.client.KeyMapping teclaRollSouls;
-    private static boolean procurouTeclaRoll;
 
-    /** A tecla de rolamento do Souls Moves: é ela que aciona o Dash também. */
+    /** A tecla de rolamento do Souls Moves: é ela que aciona o Dash também.
+     *  Procura pelo nome em todos os mapas da classe, sem depender do nome
+     *  interno do campo (que muda fora do ambiente de desenvolvimento). */
     private static net.minecraft.client.KeyMapping teclaRollDoSouls() {
+        if (teclaRollSouls != null) return teclaRollSouls;
         try {
-            if (!procurouTeclaRoll) {
-                procurouTeclaRoll = true;
-                java.lang.reflect.Field campo = net.minecraft.client.KeyMapping.class
-                        .getDeclaredField("ALL");
+            for (java.lang.reflect.Field campo :
+                    net.minecraft.client.KeyMapping.class.getDeclaredFields()) {
+                if (!java.util.Map.class.isAssignableFrom(campo.getType())) continue;
                 campo.setAccessible(true);
-                java.util.Map<String, net.minecraft.client.KeyMapping> todas =
-                        (java.util.Map<String, net.minecraft.client.KeyMapping>) campo.get(null);
-                teclaRollSouls = todas.get("key.soulsmoves.roll");
+                java.util.Map<?, ?> mapa = (java.util.Map<?, ?>) campo.get(null);
+                if (mapa == null) continue;
+                for (Object valor : mapa.values()) {
+                    if (valor instanceof net.minecraft.client.KeyMapping tecla
+                            && "key.soulsmoves.roll".equals(tecla.getName())) {
+                        teclaRollSouls = tecla;
+                        return teclaRollSouls;
+                    }
+                }
             }
         } catch (Exception ignorado) {
-            // sem Souls Moves junto, sem tecla para reaproveitar
+            // tenta de novo no próximo tick
         }
-        return teclaRollSouls;
+        return null;
     }
 
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
