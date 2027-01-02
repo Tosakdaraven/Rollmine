@@ -107,9 +107,12 @@ public class Cliente {
         return null;
     }
 
+    // Ponte com prioridade máxima, no INÍCIO do tick: o jogo pergunta a este
+    // mod primeiro. Modo Dash: consome a tecla do rolamento e dá Dash.
+    // Modo Rolar: não encosta em nada e o Souls Moves rola normal.
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public static void tick(TickEvent.ClientTickEvent ev) {
-        if (ev.phase != TickEvent.Phase.END) return;
+        if (ev.phase != TickEvent.Phase.START) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer eu = mc.player;
         if (eu == null || mc.level == null) { dashLocalTick = -1; return; }

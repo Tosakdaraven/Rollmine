@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="MIT"
 [[mods]]
 modId="dash"
-version="1.0.3"
+version="1.0.4"
 displayName="Dash - adicional do Souls Moves"
 description="Adicional do Souls Moves: tecla N troca a funcao do Alt entre rolar e Dash, com estamina."
 [[dependencies.dash]]
