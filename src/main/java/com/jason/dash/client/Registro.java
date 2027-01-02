@@ -14,15 +14,12 @@ import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = DashMod.ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class Registro {
-    static final KeyMapping ALT = new KeyMapping("key.dash.alt",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.dash");
     static final KeyMapping MENU = new KeyMapping("key.dash.menu",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.dash");
     static final ResourceLocation CAMADA = new ResourceLocation(DashMod.ID, "dash");
 
     @SubscribeEvent
     public static void teclas(RegisterKeyMappingsEvent e) {
-        e.register(ALT);
         e.register(MENU);
     }
 

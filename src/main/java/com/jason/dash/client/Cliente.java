@@ -82,8 +82,8 @@ public class Cliente {
     private static net.minecraft.client.KeyMapping teclaRollSouls;
     private static boolean procurouTeclaRoll;
 
-    /** Acha a tecla de rolamento do Souls Moves para segurar o Alt no modo Dash. */
-    private static void segurarRollDoSouls() {
+    /** A tecla de rolamento do Souls Moves: é ela que aciona o Dash também. */
+    private static net.minecraft.client.KeyMapping teclaRollDoSouls() {
         try {
             if (!procurouTeclaRoll) {
                 procurouTeclaRoll = true;
@@ -94,14 +94,10 @@ public class Cliente {
                         (java.util.Map<String, net.minecraft.client.KeyMapping>) campo.get(null);
                 teclaRollSouls = todas.get("key.soulsmoves.roll");
             }
-            if (teclaRollSouls != null) {
-                while (teclaRollSouls.consumeClick()) {
-                    // Alt em modo Dash: o rolamento do Souls Moves não dispara
-                }
-            }
         } catch (Exception ignorado) {
-            // sem Souls Moves junto, nada para segurar
+            // sem Souls Moves junto, sem tecla para reaproveitar
         }
+        return teclaRollSouls;
     }
 
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
@@ -129,18 +125,21 @@ public class Cliente {
         if (mc.screen == null && Registro.MENU.consumeClick()) {
             mc.setScreen(new TelaMenu());
         }
-        // Alt só vira Dash quando o menu escolheu Dash; senão é o roll do Souls Moves.
-        // Este tick roda antes do Souls Moves, então dá para segurar o roll dele.
-        if (modoDash) segurarRollDoSouls();
-        if (modoDash && mc.screen == null && Registro.ALT.consumeClick()) {
-            if (!eu.isCreative() && estamina < custo) {
-                piscar = 10;
-            } else {
-                Rede.pedirDash(direcaoWasd(mc, eu));
+        // Mesma tecla do rolamento do Souls Moves: no modo Rolar ela rola
+        // normal e o Dash nem age; no modo Dash, este tick roda antes do
+        // Souls Moves, consome o clique dele e dá o Dash no lugar.
+        if (modoDash && mc.screen == null) {
+            net.minecraft.client.KeyMapping teclaRoll = teclaRollDoSouls();
+            boolean apertou = false;
+            if (teclaRoll != null) {
+                while (teclaRoll.consumeClick()) apertou = true;
             }
-        } else {
-            while (Registro.ALT.consumeClick()) {
-                // consome para não disparar atrasado ao trocar de modo
+            if (apertou) {
+                if (!eu.isCreative() && estamina < custo) {
+                    piscar = 10;
+                } else {
+                    Rede.pedirDash(direcaoWasd(mc, eu));
+                }
             }
         }
     }
